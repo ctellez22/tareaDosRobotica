@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Interfaz gráfica simple para la planificación de ruta.
-
-Usa Tkinter y el módulo `planificacion_logica.py` para calcular y mostrar la ruta.
-"""
 import tkinter as tk
 from tkinter import ttk, messagebox
 from typing import Tuple, Optional, List, Set
@@ -44,9 +40,8 @@ class App:
 
         ttk.Button(frm, text='Resolver', command=self.solve).grid(row=5, column=0, columnspan=2, pady=6)
 
-        # Output: text area for initial/final states and canvas for graphic
         self.text = tk.Text(root, width=40, height=20)
-        self.text.grid(row=0, column=1, rowspan=2, padx=(8,0), sticky='n')
+        self.text.grid(row=0, column=1, rowspan=2, padx=(8, 0), sticky='n')
 
         self.canvas = tk.Canvas(root, width=480, height=480, bg='white')
         self.canvas.grid(row=1, column=0, sticky='s')
@@ -58,7 +53,6 @@ class App:
             start = parse_pos(self.start.get())
             goal = parse_pos(self.goal.get())
             n = int(self.n.get())
-            # seed removed per user request
         except Exception as e:
             messagebox.showerror('Error', str(e))
             return
@@ -70,12 +64,11 @@ class App:
             messagebox.showerror('Error', 'Meta fuera de rango')
             return
 
-        forbidden: Set[Tuple[int,int]] = {start, goal}
+        forbidden: Set[Tuple[int, int]] = {start, goal}
         ocupadas = logic.generar_obstaculos(rows, cols, n, forbidden)
         cuad = logic.Cuadricula(rows, cols, ocupadas)
         camino = cuad.encontrar_camino(start, goal)
 
-        # show initial state
         inicial = logic.render_ascii(rows, cols, ocupadas, start, goal)
         self.text.delete('1.0', tk.END)
         self.text.insert(tk.END, 'Estado inicial:\n')
@@ -83,18 +76,15 @@ class App:
 
         if camino is None:
             self.text.insert(tk.END, 'No existe solución.\n')
-            # draw only initial grid (no path)
             self.draw(rows, cols, ocupadas, start, goal, None)
             return
 
-        # show final state with path
         final = logic.render_ascii(rows, cols, ocupadas, start, goal, camino)
         self.text.insert(tk.END, 'Estado final (camino encontrado):\n')
         self.text.insert(tk.END, final + '\n')
-        # draw final with path
         self.draw(rows, cols, ocupadas, start, goal, camino)
 
-    def draw(self, rows: int, cols: int, ocupadas: Set[Tuple[int,int]], inicio: Tuple[int,int], objetivo: Tuple[int,int], camino: Optional[List[Tuple[int,int]]]) -> None:
+    def draw(self, rows: int, cols: int, ocupadas: Set[Tuple[int, int]], inicio: Tuple[int, int], objetivo: Tuple[int, int], camino: Optional[List[Tuple[int, int]]]) -> None:
         self.canvas.delete('all')
         w = self.canvas.winfo_width() or 480
         h = self.canvas.winfo_height() or 480
